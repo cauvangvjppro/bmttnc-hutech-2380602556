@@ -9,6 +9,8 @@ from flask import Flask, request, jsonify
 from cipher.caesar.caesar_cipher import encrypt, decrypt
 from cipher.vigenere import vigenere_cipher
 from cipher.railfence.railfence_cipher import encrypt as railfence_encrypt, decrypt as railfence_decrypt
+from cipher.playfair.playfair_cipher import create_matrix, encrypt as pf_encrypt, decrypt as pf_decrypt
+from cipher.transposition.transposition_cipher import encrypt as tr_encrypt, decrypt as tr_decrypt
 
 app = Flask(__name__)
 
@@ -52,6 +54,39 @@ def _parse_key_vigenere(data):
     if not value.isalpha():
         return None
     return value.upper()
+
+
+def _parse_key_playfair(data):
+    """Tra ve chuoi key Playfair (hoa), hoac None neu key khong hop le.
+    Key phai la chuoi khong rong chi chua ki tu A-Z."""
+    value = data.get('key', '')
+    if not isinstance(value, str):
+        return None
+    value = value.upper()
+    if value == '':
+        return None
+    if not all('A' <= ch <= 'Z' for ch in value):
+        return None
+    return value
+
+
+def _parse_key_transposition(data):
+    """Tra ve key Transposition (so nguyen >= 2), hoac None neu khong hop le.
+    Chap nhan so nguyen, hoac float co gia tri nguyen (vi du 2.0), tu choi float thuc (vi du 2.5)."""
+    value = data.get('key', 0)
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, float):
+        if not value.is_integer():
+            return None
+        value = int(value)
+    try:
+        key = int(value)
+    except (TypeError, ValueError):
+        return None
+    if key < 2:
+        return None
+    return key
 
 
 @app.route('/api/caesar/encrypt', methods=['POST'])
@@ -142,6 +177,88 @@ def railfence_decrypt_route():
     if key is None or key < 1:
         return jsonify({'error': 'key must be an integer >= 1.'}), 400
     return jsonify({'decrypted_message': railfence_decrypt(cipher_text, key)})
+
+
+@app.route('/api/playfair/creatematrix', methods=['POST'])
+def playfair_creatematrix():
+    data, err = _parse_json_body()
+    if err:
+        return err
+    key = _parse_key_playfair(data)
+    if key is None:
+        return jsonify({'error': 'key must be a non-empty string with only letters A-Z.'}), 400
+    try:
+        return jsonify({'matrix': create_matrix(key)})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/playfair/encrypt', methods=['POST'])
+def playfair_encrypt_route():
+    data, err = _parse_json_body()
+    if err:
+        return err
+    plain_text = _parse_text(data, 'plain_text')
+    if plain_text is None:
+        return jsonify({'error': 'plain_text must be a string.'}), 400
+    key = _parse_key_playfair(data)
+    if key is None:
+        return jsonify({'error': 'key must be a non-empty string with only letters A-Z.'}), 400
+    try:
+        return jsonify({'encrypted_message': pf_encrypt(plain_text, key)})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/playfair/decrypt', methods=['POST'])
+def playfair_decrypt_route():
+    data, err = _parse_json_body()
+    if err:
+        return err
+    cipher_text = _parse_text(data, 'cipher_text')
+    if cipher_text is None:
+        return jsonify({'error': 'cipher_text must be a string.'}), 400
+    key = _parse_key_playfair(data)
+    if key is None:
+        return jsonify({'error': 'key must be a non-empty string with only letters A-Z.'}), 400
+    try:
+        return jsonify({'decrypted_message': pf_decrypt(cipher_text, key)})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/transposition/encrypt', methods=['POST'])
+def transposition_encrypt_route():
+    data, err = _parse_json_body()
+    if err:
+        return err
+    plain_text = _parse_text(data, 'plain_text')
+    if plain_text is None:
+        return jsonify({'error': 'plain_text must be a string.'}), 400
+    key = _parse_key_transposition(data)
+    if key is None:
+        return jsonify({'error': 'key must be an integer >= 2.'}), 400
+    try:
+        return jsonify({'encrypted_message': tr_encrypt(plain_text, key)})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/transposition/decrypt', methods=['POST'])
+def transposition_decrypt_route():
+    data, err = _parse_json_body()
+    if err:
+        return err
+    cipher_text = _parse_text(data, 'cipher_text')
+    if cipher_text is None:
+        return jsonify({'error': 'cipher_text must be a string.'}), 400
+    key = _parse_key_transposition(data)
+    if key is None:
+        return jsonify({'error': 'key must be an integer >= 2.'}), 400
+    try:
+        return jsonify({'decrypted_message': tr_decrypt(cipher_text, key)})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 400
 
 
 if __name__ == '__main__':
