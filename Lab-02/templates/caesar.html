@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caesar Cipher - Lab 02</title>
+</head>
+<body>
+    <h1>Caesar Cipher</h1>
+    <form method="POST" action="/caesar">
+        <p>
+            <label for="text">Van ban:</label><br>
+            <textarea id="text" name="text" rows="4" cols="50">{{ text if text else '' }}</textarea>
+        </p>
+        <p>
+            <label for="key">Khoa (so):</label><br>
+            <input type="number" id="key" name="key" value="{{ key if key else 0 }}">
+        </p>
+        <p>
+            <input type="radio" id="encrypt" name="action" value="encrypt" checked>
+            <label for="encrypt">Ma hoa</label>
+            <input type="radio" id="decrypt" name="action" value="decrypt">
+            <label for="decrypt">Giai ma</label>
+        </p>
+        <p>
+            <button type="submit">Thuc hien</button>
+        </p>
+    </form>
+
+    {% if result is not none %}
+    <p><strong>Ket qua:</strong> {{ result }}</p>
+    {% endif %}
+
+    <p><a href="/">Ve trang chu</a></p>
+</body>
+</html>
