@@ -8,6 +8,7 @@ from flask import Flask, request, jsonify
 
 from cipher.caesar.caesar_cipher import encrypt, decrypt
 from cipher.vigenere import vigenere_cipher
+from cipher.railfence.railfence_cipher import encrypt as railfence_encrypt, decrypt as railfence_decrypt
 
 app = Flask(__name__)
 
@@ -113,6 +114,34 @@ def vigenere_decrypt():
         return jsonify({'decrypted_message': vigenere_cipher.decrypt(cipher_text, key)})
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/railfence/encrypt', methods=['POST'])
+def railfence_encrypt_route():
+    data, err = _parse_json_body()
+    if err:
+        return err
+    plain_text = _parse_text(data, 'plain_text')
+    if plain_text is None:
+        return jsonify({'error': 'plain_text must be a string.'}), 400
+    key = _parse_key(data)
+    if key is None or key < 1:
+        return jsonify({'error': 'key must be an integer >= 1.'}), 400
+    return jsonify({'encrypted_message': railfence_encrypt(plain_text, key)})
+
+
+@app.route('/api/railfence/decrypt', methods=['POST'])
+def railfence_decrypt_route():
+    data, err = _parse_json_body()
+    if err:
+        return err
+    cipher_text = _parse_text(data, 'cipher_text')
+    if cipher_text is None:
+        return jsonify({'error': 'cipher_text must be a string.'}), 400
+    key = _parse_key(data)
+    if key is None or key < 1:
+        return jsonify({'error': 'key must be an integer >= 1.'}), 400
+    return jsonify({'decrypted_message': railfence_decrypt(cipher_text, key)})
 
 
 if __name__ == '__main__':
