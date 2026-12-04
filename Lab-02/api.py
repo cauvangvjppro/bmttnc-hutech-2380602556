@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from flask import Flask, request, jsonify
 
 from cipher.caesar.caesar_cipher import encrypt, decrypt
+from cipher.vigenere import vigenere_cipher
 
 app = Flask(__name__)
 
@@ -36,6 +37,22 @@ def _parse_key(data):
         return None
 
 
+def _parse_key_vigenere(data):
+    """Tra ve chuoi key (hoa), hoac None neu key khong hop le.
+    Key chi duoc chua ki tu cai A-Z (khong so, khong ky tu dac biet)."""
+    value = data.get('key', '')
+    if not isinstance(value, str):
+        try:
+            value = str(value)
+        except (TypeError, ValueError):
+            return None
+    if value == '':
+        return None
+    if not value.isalpha():
+        return None
+    return value.upper()
+
+
 @app.route('/api/caesar/encrypt', methods=['POST'])
 def caesar_encrypt():
     data, err = _parse_json_body()
@@ -62,6 +79,40 @@ def caesar_decrypt():
     if key is None:
         return jsonify({'error': 'key must be a number.'}), 400
     return jsonify({'decrypted_message': decrypt(cipher_text, key)})
+
+
+@app.route('/api/vigenere/encrypt', methods=['POST'])
+def vigenere_encrypt():
+    data, err = _parse_json_body()
+    if err:
+        return err
+    plain_text = _parse_text(data, 'plain_text')
+    if plain_text is None:
+        return jsonify({'error': 'plain_text must be a string.'}), 400
+    key = _parse_key_vigenere(data)
+    if key is None:
+        return jsonify({'error': 'key must be a non-empty string with only letters A-Z.'}), 400
+    try:
+        return jsonify({'encrypted_message': vigenere_cipher.encrypt(plain_text, key)})
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/vigenere/decrypt', methods=['POST'])
+def vigenere_decrypt():
+    data, err = _parse_json_body()
+    if err:
+        return err
+    cipher_text = _parse_text(data, 'cipher_text')
+    if cipher_text is None:
+        return jsonify({'error': 'cipher_text must be a string.'}), 400
+    key = _parse_key_vigenere(data)
+    if key is None:
+        return jsonify({'error': 'key must be a non-empty string with only letters A-Z.'}), 400
+    try:
+        return jsonify({'decrypted_message': vigenere_cipher.decrypt(cipher_text, key)})
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
 
 
 if __name__ == '__main__':
