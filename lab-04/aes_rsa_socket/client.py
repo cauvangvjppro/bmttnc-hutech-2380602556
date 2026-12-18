@@ -42,9 +42,12 @@ def decrypt_message(key, encrypted_message):
 # Function to receive messages from server
 def receive_messages():
     while True:
-        encrypted_message = client_socket.recv(1024)
-        decrypted_message = decrypt_message(aes_key, encrypted_message)
-        print("Received:", decrypted_message)
+        try:
+            encrypted_message = client_socket.recv(1024)
+            decrypted_message = decrypt_message(aes_key, encrypted_message)
+            print("Received:", decrypted_message)
+        except OSError:
+            break
 
 # Start the receiving thread
 receive_thread = threading.Thread(target=receive_messages)
