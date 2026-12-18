@@ -8,7 +8,7 @@ async def main():
             connection = await tornado.websocket.websocket_connect(
                 "ws://localhost:8888/websocket/",
                 ping_interval=10,
-                ping_timeout=30,
+                ping_timeout=10,
             )
             while True:
                 message = await connection.read_message()

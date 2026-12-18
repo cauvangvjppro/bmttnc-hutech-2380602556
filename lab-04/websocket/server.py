@@ -30,7 +30,7 @@ async def main():
     app = tornado.web.Application(
         [(r"/websocket/", WebSocketServer)],
         websocket_ping_interval=10,
-        websocket_ping_timeout=30,
+        websocket_ping_timeout=10,
     )
     app.listen(8888)
 
