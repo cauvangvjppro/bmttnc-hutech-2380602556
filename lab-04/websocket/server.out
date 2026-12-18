@@ -1,0 +1,2 @@
+The websocket_ping_timeout (30) cannot be longer than the websocket_ping_interval (10).
+Setting websocket_ping_timeout=10
