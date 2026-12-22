@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "D:\bmttnc-hutech-2380602556\lab-04\websocket\server.py", line 47, in <module>
+    asyncio.run(main())
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python312\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python312\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python312\Lib\asyncio\base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "D:\bmttnc-hutech-2380602556\lab-04\websocket\server.py", line 35, in main
+    app.listen(8888)
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python312\Lib\site-packages\tornado\web.py", line 2460, in listen
+    server.listen(
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python312\Lib\site-packages\tornado\tcpserver.py", line 178, in listen
+    sockets = bind_sockets(
+              ^^^^^^^^^^^^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python312\Lib\site-packages\tornado\netutil.py", line 181, in bind_sockets
+    sock.bind(sockaddr)
+OSError: [WinError 10048] Only one usage of each socket address (protocol/network address/port) is normally permitted
